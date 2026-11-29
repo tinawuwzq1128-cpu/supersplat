@@ -1,4 +1,4 @@
-import { BooleanInput, Button, Container, Label } from '@playcanvas/pcui';
+import { BooleanInput, Button, Container, Label, SelectInput } from '@playcanvas/pcui';
 
 import type { Events } from '../events';
 import type { GridPlane } from '../infinite-grid';
@@ -293,6 +293,31 @@ class OverlaysPanel extends Container {
         overdrawRow.append(overdrawLabel);
         overdrawRow.append(overdrawToggle);
 
+        // inspect view (Splat Inspector fork): live analysis colourings
+
+        const inspectRow = new Container({
+            class: 'settings-panel-row'
+        });
+        const inspectLabel = new Label({
+            class: 'settings-panel-row-label',
+            text: 'Inspect view'
+        });
+        const inspectSelection = new SelectInput({
+            class: 'settings-panel-row-select',
+            defaultValue: 'off',
+            options: [
+                { v: 'off', t: 'Off (colour)' },
+                { v: 'depth', t: 'Depth' },
+                { v: 'normals', t: 'Normals' },
+                { v: 'shaded', t: 'Shaded surface' },
+                { v: 'size', t: 'Splat size' },
+                { v: 'opacity', t: 'Opacity' },
+                { v: 'distance', t: 'Distance from origin' }
+            ]
+        });
+        inspectRow.append(inspectLabel);
+        inspectRow.append(inspectSelection);
+
         rowToggles(showGridRow, showGridToggle);
         rowToggles(showBoundRow, showBoundToggle);
         rowToggles(showBoundDimensionsRow, showBoundDimensionsToggle);
@@ -312,6 +337,7 @@ class OverlaysPanel extends Container {
         this.append(sectionHeader('panel.overlays.section-diagnostics'));
         this.append(perfOverlayRow);
         this.append(overdrawRow);
+        this.append(inspectRow);
 
         // the panel is constructed before the editor registers its state, and
         // the notify events only fire on change - so a value initialized from
@@ -332,6 +358,7 @@ class OverlaysPanel extends Container {
             showCameraInfoToggle.value = events.invoke('camera.showInfo');
             perfOverlayToggle.value = events.invoke('view.perfOverlay');
             overdrawToggle.value = events.invoke('view.overdraw');
+            inspectSelection.value = events.invoke('view.inspect');
         };
 
         // handle panel visibility
@@ -439,6 +466,14 @@ class OverlaysPanel extends Container {
         });
 
         // overdraw heat map
+
+        events.on('view.inspect', (value: string) => {
+            inspectSelection.value = value;
+        });
+
+        inspectSelection.on('change', (value: string) => {
+            events.fire('view.setInspect', value);
+        });
 
         events.on('view.overdraw', (value: boolean) => {
             overdrawToggle.value = value;

@@ -74,7 +74,7 @@ class AboutPopup extends Container {
 
         const appName = new Label({
             id: 'about-app-name',
-            text: 'SuperSplat'
+            text: 'Splat Inspector Studio (based on SuperSplat by PlayCanvas, MIT licence)'
         });
 
         const appVersionLabel = new Label({

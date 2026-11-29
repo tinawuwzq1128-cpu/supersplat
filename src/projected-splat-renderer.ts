@@ -109,7 +109,7 @@ const OCCLUSION_BLOCK = 8;
 const roundUp = (value: number, alignment: number) => Math.ceil(value / alignment) * alignment;
 
 // projector viewMode values for Scene.viewOverride
-const VIEW_MODES = { property: 1, selection: 2, layers: 3, shaded: 4 };
+const VIEW_MODES = { property: 1, selection: 2, layers: 3, shaded: 4, normals: 5, depth: 6 };
 
 // a float's bit pattern as an int, for the log-spaced sort keys
 const floatBits = new Float32Array(1);
@@ -1263,7 +1263,7 @@ class ProjectedSplatRenderer {
             // splat whose ring would show: the groups with rings on, as a mask
             compute.setParameter('keepRings', selectionEnabled ? ringsMask : 0);
             // render_view's analysis views
-            const viewOverride = this.scene.viewOverride;
+            const viewOverride = this.scene.viewOverride ?? this.scene.inspectOverride;
             compute.setParameter('viewMode', viewOverride ? VIEW_MODES[viewOverride.mode] : 0);
             compute.setParameter('viewProp', viewOverride?.prop ?? 0);
             compute.setParameter('viewRange', viewOverride?.range ?? [0, 1]);

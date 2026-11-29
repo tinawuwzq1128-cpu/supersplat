@@ -139,7 +139,7 @@ class Menu extends Container {
 
         const wordmark = new Label({
             id: 'menu-wordmark',
-            text: 'SuperSplat'
+            text: 'Splat Inspector'
         });
 
         const home = new Container({
@@ -147,8 +147,8 @@ class Menu extends Container {
         });
         home.dom.setAttribute('role', 'link');
         home.dom.setAttribute('tabindex', '0');
-        home.dom.setAttribute('aria-label', 'SuperSplat');
-        home.dom.setAttribute('title', 'SuperSplat');
+        home.dom.setAttribute('aria-label', 'Splat Inspector Studio');
+        home.dom.setAttribute('title', 'Splat Inspector Studio, based on SuperSplat (MIT)');
         home.dom.addEventListener('click', requestNavigateHome);
         home.dom.addEventListener('keydown', (event: KeyboardEvent) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -156,6 +156,7 @@ class Menu extends Container {
                 requestNavigateHome();
             }
         });
+        logo.dom.style.display = 'none';
         home.append(logo);
         home.append(wordmark);
 

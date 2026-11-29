@@ -190,7 +190,8 @@ struct ProjectorUniforms {
     occlusionEnabled: u32,
     // analysis views for render_view: 0 off, 1 colour by property (viewProp
     // uses the histogram's property modes, mapped over viewRange), 2 selection
-    // highlight, 3 flat layer colour (viewColor), 4 shaded by splat normal
+    // highlight, 3 flat layer colour (viewColor), 4 shaded by splat normal,
+    // 5 normals as RGB, 6 greyscale depth over viewRange (Inspect views)
     viewMode: u32,
     viewProp: u32,
     viewRange: vec2f,
@@ -581,6 +582,30 @@ fn main(
             }
         } else if (uniforms.viewMode == 3u) {
             color = vec4f(uniforms.viewColor.rgb * (0.55 + 0.45 * luma), color.a);
+        } else if (uniforms.viewMode == 5u) {
+            // normals: the shortest axis in camera space as RGB (x right = red,
+            // y up = green, towards the camera = blue), flipped to face the viewer
+            let axesN = linear * rotationMatrix(rotation);
+            var n = axesN[2];
+            if (b.x <= b.y && b.x <= b.z) {
+                n = axesN[0];
+            } else if (b.y <= b.z) {
+                n = axesN[1];
+            }
+            // linear is model-view, so the axes are already in camera space
+            var nv = n;
+            if (dot(nv, nv) < 1e-8) {
+                nv = vec3f(0.0, 0.0, 1.0);
+            }
+            nv = normalize(nv);
+            if (nv.z < 0.0) {
+                nv = -nv;
+            }
+            color = vec4f(nv * 0.5 + 0.5, color.a);
+        } else if (uniforms.viewMode == 6u) {
+            // depth: camera distance over viewRange, near = white, far = black
+            let t = clamp((depth - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
+            color = vec4f(vec3f(1.0 - t), color.a);
         } else {
             // clay: a flat splat's normal is its shortest axis; light it two-sided
             // from above left with a little colour kept, so curvature, creases

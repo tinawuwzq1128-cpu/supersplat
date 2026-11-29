@@ -1,7 +1,7 @@
 {
-    "name": "SuperSplat",
-    "short_name": "SuperSplat",
-    "description": "SuperSplat is an advanced browser-based editor for manipulating and optimizing 3D Gaussian Splats. It is open source and engine agnostic.",
+    "name": "Splat Inspector Studio",
+    "short_name": "Splat Inspector",
+    "description": "Splat Inspector Studio: a fork of the open-source SuperSplat editor (MIT) with analysis views for 3D Gaussian Splats.",
     "display": "fullscreen",
     "start_url": "./",
     "scope": "./",
@@ -37,8 +37,16 @@
         {
             "action": "./",
             "accept": {
-                "application/ply": [".ply"],
-                "application/octet-stream": [".splat", ".sog", ".spz", ".ksplat", ".ssproj"]
+                "application/ply": [
+                    ".ply"
+                ],
+                "application/octet-stream": [
+                    ".splat",
+                    ".sog",
+                    ".spz",
+                    ".ksplat",
+                    ".ssproj"
+                ]
             }
         }
     ]

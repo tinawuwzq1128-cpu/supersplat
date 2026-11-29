@@ -78,7 +78,7 @@ const FRAME_TIMING_WINDOW = 180;
 // mapped over range), highlight the selection, flat colour per layer, or
 // shade by splat normal
 type ViewOverride = {
-    mode: 'property' | 'selection' | 'layers' | 'shaded';
+    mode: 'property' | 'selection' | 'layers' | 'shaded' | 'normals' | 'depth';
     prop?: number;
     range?: [number, number];
     color?: [number, number, number, number];
@@ -103,6 +103,9 @@ class Scene {
     forceRender = false;
     // analysis view applied while render_view renders; null for normal rendering
     viewOverride: ViewOverride | null = null;
+
+    // the live Inspect view (see inspect.ts); a temporary viewOverride wins
+    inspectOverride: ViewOverride | null = null;
 
     // True while the user is dragging in the viewport. The element-state diff below
     // only sees what elements serialize, so edits that live outside it - a

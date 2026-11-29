@@ -12,6 +12,7 @@ import { Events } from './events';
 import { initFileHandler } from './file-handler';
 import { FileReadBlockedError, readHandle, repickBlocked } from './file-read';
 import { registerIframeApi } from './iframe-api';
+import { registerInspectEvents } from './inspect';
 import { registerPreferences } from './preferences';
 import { registerPublishEvents } from './publish';
 import { registerRenderEvents } from './render';
@@ -300,6 +301,7 @@ const main = async () => {
 
     // register events that need scene or other dependencies
     registerEditorEvents(events, editHistory, scene, editor);
+    registerInspectEvents(events, scene);
     registerSelectionEvents(events, scene);
     registerSequenceEvents(events, scene);
     registerDocEvents(scene, events);
@@ -330,6 +332,12 @@ const main = async () => {
                 url: decoded
             }
         ]);
+    }
+
+    // #demo loads the bundled test scene (Splat Inspector fork previews, where
+    // a query string cannot be passed)
+    if (location.hash === '#demo' && !loadList.length) {
+        await events.invoke('import', [{ filename: 'test.ply', url: new URL('./test.ply', location.href).href }]);
     }
 
     // handle OS-based file association in PWA mode
