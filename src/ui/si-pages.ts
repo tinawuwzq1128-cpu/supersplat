@@ -4,7 +4,8 @@
 import type { Container } from '@playcanvas/pcui';
 import { Quat } from 'playcanvas';
 
-import { SelectOp } from '../edit-ops';
+import { MoveToLayerOp, SelectOp } from '../edit-ops';
+import { ElementType } from '../element';
 import type { Events } from '../events';
 import type { Scene } from '../scene';
 import { analyse, renderAnalysis } from '../si/analyse';
@@ -107,6 +108,7 @@ const baseName = (name: string) =>
 
 type EditorLike = {
     selection: {
+        separate: (layer?: number) => Promise<{ createdLayer?: number }>;
         delete: (layer?: number) => Promise<unknown>;
         restoreDeleted: (layer?: number) => Promise<unknown>;
     };
@@ -221,6 +223,101 @@ const buildSelectPage = (page: Container, events: Events) => {
             button('Hide', () => events.fire('select.hide')),
             button('Unhide all', () => events.fire('select.unhide'))
         )
+    );
+
+    // ---- layers: move the selection between layers, show / hide them
+    const sL = section(
+        el,
+        'Layers',
+        'Move the selected splats into their own layer, or into another layer cut from the same scan. Eye shows or hides a layer; Only shows it alone.'
+    );
+    const splats = () => getScene()?.getElementsByType(ElementType.splat) as Splat[] ?? [];
+    const newName = document.createElement('input');
+    newName.type = 'text';
+    newName.className = 'si-text';
+    newName.placeholder = 'New layer name';
+    const toNew = button('Move selection to new layer', async () => {
+        const splat = activeSplat(events);
+        if (!splat || !splat.instances.numSelected) return toast('Select some splats first.');
+        const name = newName.value.trim() || `${baseName(splat.name)} part ${splats().length}`;
+        const r = await editorApi()?.selection.separate(splat.uid);
+        const created = splats().find((x) => x.uid === r?.createdLayer);
+        if (created) {
+            created.name = name;
+            events.fire('selection', splat);
+        }
+        newName.value = '';
+        toast(`Moved to new layer "${name}". Ctrl+Z undoes.`);
+    }, 'si-btn si-wide');
+
+    const target = document.createElement('select');
+    target.className = 'si-select';
+    const toExisting = button('Move', async () => {
+        const splat = activeSplat(events);
+        const dest = splats().find((x) => String(x.uid) === target.value);
+        if (!splat || !splat.instances.numSelected) return toast('Select some splats first.');
+        if (!dest) return toast('Pick a layer to move them to.');
+        // the destination must not already hold any of these rows (a duplicate)
+        const held = new Uint8Array(splat.resource.numRows);
+        for (let i = 0; i < dest.instances.count; i++) held[dest.instances.sourceRow[i]] = 1;
+        const flags = splat.instances.flags;
+        for (let i = 0; i < splat.instances.count; i++) {
+            if (flags[i] === 1 && held[splat.instances.sourceRow[i]]) {
+                return toast(`Some of these splats are already in "${dest.name}" (it is a duplicate).`);
+            }
+        }
+        const n = splat.instances.numSelected;
+        await getScene().commandQueue.enqueue((ctx) => ctx.apply(new MoveToLayerOp(splat, dest)));
+        toast(`Moved ${n.toLocaleString()} splats to "${dest.name}". Ctrl+Z undoes.`);
+    });
+    const moveRow = h('div', 'si-move');
+    moveRow.append(h('span', '', 'Move selection to'), target, toExisting);
+
+    const list = h('div', 'si-layers');
+    const showAll = button('Show all', () => splats().forEach((x) => (x.visible = true)));
+    sL.append(row(newName), toNew, moveRow, list, row(showAll));
+
+    const renderLayers = () => {
+        const active = activeSplat(events);
+        const all = splats();
+        list.innerHTML = '';
+        all.forEach((x) => {
+            const item = h('div', `si-layer${x === active ? ' active' : ''}${x.visible ? '' : ' off'}`);
+            const eye = button(x.visible ? '●' : '○', () => (x.visible = !x.visible), 'si-eye');
+            eye.title = x.visible ? 'Hide this layer' : 'Show this layer';
+            const name = button('', () => events.fire('selection', x), 'si-lname');
+            name.innerHTML = `<span>${x.name.replace(/[&<>]/g, '')}</span><em>${x.instances.count.toLocaleString()}${x.instances.numSelected ? ` · ${x.instances.numSelected.toLocaleString()} sel` : ''}</em>`;
+            name.title = 'Make this the active layer';
+            const only = button('Only', () => all.forEach((y) => (y.visible = y === x)), 'si-only');
+            item.append(eye, name, only);
+            list.appendChild(item);
+        });
+        // move targets: other layers over the same scan data
+        const keep = target.value;
+        target.innerHTML = '';
+        const options = active ? all.filter((x) => x !== active && x.resource === active.resource) : [];
+        if (!options.length) {
+            const o = document.createElement('option');
+            o.textContent = active ? 'No other layer from this scan' : 'No active layer';
+            o.value = '';
+            target.appendChild(o);
+        }
+        options.forEach((x) => {
+            const o = document.createElement('option');
+            o.value = String(x.uid);
+            o.textContent = x.name;
+            target.appendChild(o);
+        });
+        if (options.some((x) => String(x.uid) === keep)) target.value = keep;
+        toExisting.disabled = !options.length;
+    };
+    let pending = 0;
+    const refresh = () => {
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(renderLayers);
+    };
+    ['scene.elementAdded', 'scene.elementRemoved', 'splat.visibility', 'splat.name', 'splat.stateChanged', 'selection.changed'].forEach((name) =>
+        events.on(name, refresh)
     );
 
     const s3 = section(el, 'Recolour & opacity', 'Tint, temperature, saturation, brightness and transparency of the selection are on the Colours page.');

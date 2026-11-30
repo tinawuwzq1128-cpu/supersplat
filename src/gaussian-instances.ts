@@ -331,6 +331,25 @@ class GaussianInstances {
         return at - first;
     }
 
+    // Append records at the tail (moving splats in from another layer that
+    // shares these static rows) and return how many were added; truncate()
+    // undoes it. Returns -1, adding nothing, if they would not fit.
+    appendRecords(sourceRow: Uint32Array, flags: Uint8Array, palette: Uint32Array): number {
+        const n = sourceRow.length;
+        if (this.count + n > this.sourceRow.length) {
+            return -1;
+        }
+        const first = this.count;
+        this.sourceRow.set(sourceRow, first);
+        this.flags.set(flags, first);
+        this.palette.set(palette, first);
+        this.count += n;
+        this.numRemoved -= n;
+        this.markDirty(first, this.count);
+        this.countsDirty = true;
+        return n;
+    }
+
     // Drop the last `n` instances: the inverse of appendMissing. Nothing reads
     // past `count`, so the mirrors don't need re-uploading.
     truncate(n: number) {

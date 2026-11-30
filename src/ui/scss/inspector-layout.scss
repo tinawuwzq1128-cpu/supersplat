@@ -825,3 +825,114 @@ $mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
         text-align: right;
     }
 }
+
+// layers on the Select & edit page
+.si-text,
+.si-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border: 1px solid $line;
+    border-radius: 6px;
+    background: $bcg-darker;
+    color: $ink;
+    font-family: inherit;
+
+    &:focus {
+        outline: none;
+        border-color: $acc;
+    }
+}
+
+.si-move {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px;
+
+    .si-btn {
+        flex: 0 0 auto;
+    }
+}
+
+.si-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.si-layer {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+    align-items: center;
+    gap: 4px;
+    padding: 2px;
+    border: 1px solid rgba($line, 0.5);
+    border-radius: 6px;
+
+    &.active {
+        border-color: $acc;
+        background: rgba($acc, 0.08);
+    }
+
+    &.off .si-lname {
+        opacity: 0.45;
+    }
+
+    button {
+        font-family: inherit;
+        background: transparent;
+        border: 0;
+        color: $ink;
+        cursor: pointer;
+    }
+}
+
+.si-eye {
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    font-size: 13px !important;
+    color: $acc !important;
+
+    &:hover {
+        background: rgba($acc, 0.12);
+    }
+}
+
+.si-lname {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 3px 4px;
+    text-align: left;
+
+    span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    em {
+        font-style: normal;
+        font-family: $mono;
+        color: $mute;
+        font-size: 10.5px !important;
+    }
+}
+
+.si-only {
+    padding: 3px 8px !important;
+    border: 1px solid $line !important;
+    border-radius: 5px;
+    font-size: 11px !important;
+
+    &:hover {
+        border-color: $acc !important;
+    }
+}

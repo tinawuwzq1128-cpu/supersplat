@@ -238,6 +238,97 @@ class RemoveInstancesOp {
     }
 }
 
+// Move the selected splats of one layer into another layer over the same
+// static data (layers made by Separate or Duplicate from one file). The
+// instances keep their rows; their per-splat transforms and grades are copied
+// into the target's palettes, composed with the change of layer transform so
+// nothing moves on screen. Moved splats arrive unselected.
+class MoveToLayerOp {
+    name = 'moveToLayer';
+    source: Splat;
+    target: Splat;
+    ranges: IndexRanges;
+    private removed: RemovedInstances = null;
+    private appended = 0;
+
+    constructor(source: Splat, target: Splat) {
+        this.source = source;
+        this.target = target;
+        this.ranges = selectedRanges(source);
+    }
+
+    async do() {
+        const { source, target } = this;
+        const removed = source.instances.remove(this.ranges);
+        const n = removed.sourceRow.length;
+
+        // world = targetEntity * P' = sourceEntity * P  =>  P' = inv(targetEntity) * sourceEntity * P
+        const relative = new Mat4().invert(target.worldTransform).mul(source.worldTransform);
+        const identity = relative.data.every((v, i) => Math.abs(v - Mat4.IDENTITY.data[i]) < 1e-6);
+        const transformMap = new Map<number, number>();
+        const colorMap = new Map<number, number>();
+        const m = new Mat4();
+        const terms = createGradeTerms();
+        const palette = new Uint32Array(n);
+        for (let i = 0; i < n; i++) {
+            const word = removed.palette[i];
+            const t = word & 0xffff;
+            const c = word >>> 16;
+            let tm = 0;
+            if (t !== 0 || !identity) {
+                tm = transformMap.get(t);
+                if (tm === undefined) {
+                    if (t !== 0) source.transformPalette.getTransform(t, m);
+                    else m.setIdentity();
+                    tm = target.transformPalette.alloc();
+                    target.transformPalette.setTransform(tm, new Mat4().mul2(relative, m));
+                    transformMap.set(t, tm);
+                }
+            }
+            let cm = 0;
+            if (c !== 0) {
+                cm = colorMap.get(c);
+                if (cm === undefined) {
+                    source.colorPalette.getEntry(c, terms);
+                    cm = target.colorPalette.alloc();
+                    target.colorPalette.setEntry(cm, terms);
+                    colorMap.set(c, cm);
+                }
+            }
+            palette[i] = (tm & 0xffff) | ((cm & 0xffff) << 16);
+        }
+        const flags = removed.flags.map((f) => f & ~State.selected);
+
+        const appended = target.instances.appendRecords(removed.sourceRow, flags, palette);
+        if (appended < 0) {
+            // the target already holds these rows (a duplicate): put them back
+            source.instances.insert(removed);
+            await source.updateState();
+            throw new Error('Those splats are already in that layer.');
+        }
+        this.removed = removed;
+        this.appended = appended;
+        await source.updateState();
+        await target.updateState();
+    }
+
+    async undo() {
+        this.target.instances.truncate(this.appended);
+        this.source.instances.insert(this.removed);
+        this.removed = null;
+        this.appended = 0;
+        await this.target.updateState();
+        await this.source.updateState();
+    }
+
+    destroy() {
+        this.source = null;
+        this.target = null;
+        this.ranges = null;
+        this.removed = null;
+    }
+}
+
 // Bring back every static gaussian nothing references any more. Unlike undo the
 // original positions are gone, so the restored instances land at the tail, clean.
 class RestoreMissingInstancesOp {
@@ -694,5 +785,6 @@ export {
     AnimTrackEditOp,
     MultiOp,
     AddSplatOp,
-    SplatRenameOp
+    SplatRenameOp,
+    MoveToLayerOp
 };
