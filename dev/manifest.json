@@ -1,0 +1,39 @@
+{
+    "name": "Splat Inspector Studio",
+    "short_name": "Splat Inspector",
+    "description": "Splat Inspector Studio: a fork of the open-source SuperSplat editor (MIT) with analysis views for 3D Gaussian Splats.",
+    "display": "fullscreen",
+    "start_url": "./",
+    "scope": "./",
+    "background_color": "#1f2023",
+    "theme_color": "#1f2023",
+    "icons": [
+        {
+            "src": "./static/icons/logo-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "./static/icons/logo-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ],
+    "file_handlers": [
+        {
+            "action": "./",
+            "accept": {
+                "application/ply": [
+                    ".ply"
+                ],
+                "application/octet-stream": [
+                    ".splat",
+                    ".sog",
+                    ".spz",
+                    ".ksplat",
+                    ".ssproj"
+                ]
+            }
+        }
+    ]
+}
