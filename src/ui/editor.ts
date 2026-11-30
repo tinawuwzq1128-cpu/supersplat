@@ -23,7 +23,6 @@ import { OverdrawLegend } from './overdraw-legend';
 import { OverlaysPanel } from './overlays-panel';
 import { PerfOverlay } from './perf-overlay';
 import { PlayBar } from './play-bar';
-import logo from './playcanvas-logo.png';
 import type { ShowOptions } from './popup';
 import { Popup } from './popup';
 import { Progress } from './progress';
