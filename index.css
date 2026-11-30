@@ -4517,7 +4517,7 @@
   line-height: 20px;
 }
 
-.view-tab-play, .view-tab-more button, .view-tab-seg button, #play-bar .play-tries button, #play-bar .play-head button, .dock-action {
+.si-seg button, .si-btn, .view-tab-play, .view-tab-more button, .view-tab-seg button, #play-bar .play-tries button, #play-bar .play-head button, .dock-action {
   font-family: inherit;
   font-size: 12px;
   color: #bfe3ff;
@@ -4528,15 +4528,15 @@
   cursor: pointer;
   transition: border-color 0.1s, background-color 0.1s;
 }
-.view-tab-play:hover:not(:disabled), .view-tab-more button:hover:not(:disabled), .view-tab-seg button:hover:not(:disabled), #play-bar .play-tries button:hover:not(:disabled), #play-bar .play-head button:hover:not(:disabled), .dock-action:hover:not(:disabled) {
+.si-seg button:hover:not(:disabled), .si-btn:hover:not(:disabled), .view-tab-play:hover:not(:disabled), .view-tab-more button:hover:not(:disabled), .view-tab-seg button:hover:not(:disabled), #play-bar .play-tries button:hover:not(:disabled), #play-bar .play-head button:hover:not(:disabled), .dock-action:hover:not(:disabled) {
   border-color: #7cc4ff;
 }
-.active.view-tab-play, .view-tab-more button.active, .view-tab-seg button.active, #play-bar .play-tries button.active, #play-bar .play-head button.active, .active.dock-action {
+.si-seg button.active, .active.si-btn, .active.view-tab-play, .view-tab-more button.active, .view-tab-seg button.active, #play-bar .play-tries button.active, #play-bar .play-head button.active, .active.dock-action {
   background: #7cc4ff;
   border-color: #7cc4ff;
   color: #1f2023;
 }
-.view-tab-play:disabled, .view-tab-more button:disabled, .view-tab-seg button:disabled, #play-bar .play-tries button:disabled, #play-bar .play-head button:disabled, .dock-action:disabled {
+.si-seg button:disabled, .si-btn:disabled, .view-tab-play:disabled, .view-tab-more button:disabled, .view-tab-seg button:disabled, #play-bar .play-tries button:disabled, #play-bar .play-head button:disabled, .dock-action:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -4969,6 +4969,259 @@
   color: #bfe3ff;
   font-size: 12px;
   white-space: nowrap;
+}
+
+.si-page {
+  padding: 4px 12px 24px;
+  color: #86abc9;
+  font-size: 12px;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+.si-page.pcui-hidden {
+  display: none;
+}
+.si-page * {
+  font-size: inherit;
+}
+.si-page canvas {
+  display: block;
+}
+
+.si-sec {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(77, 100, 120, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.si-sec[hidden] {
+  display: none;
+}
+.si-sec:last-child {
+  border-bottom: 0;
+}
+
+.si-h {
+  margin: 0;
+  color: #bfe3ff;
+  font-size: 12.5px !important;
+  font-weight: 600;
+}
+
+.si-note {
+  margin: 0;
+  font-size: 11.5px !important;
+  line-height: 1.45;
+  color: #86abc9;
+}
+
+.si-btn {
+  padding: 5px 9px;
+  flex: 1 1 auto;
+}
+.si-btn.si-wide {
+  width: 100%;
+}
+.si-btn.si-left {
+  text-align: left;
+}
+.si-btn.si-go {
+  background: rgba(124, 196, 255, 0.15);
+  border-color: #7cc4ff;
+  font-weight: 600;
+}
+.si-btn.si-go:hover:not(:disabled) {
+  background: #7cc4ff;
+  color: #1f2023;
+}
+
+.si-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.si-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.si-seg button {
+  flex: 1 1 auto;
+  padding: 4px 6px;
+}
+
+.si-range {
+  display: grid;
+  grid-template-columns: 104px 1fr 44px;
+  align-items: center;
+  gap: 6px;
+}
+.si-range span {
+  color: #86abc9;
+}
+.si-range input[type=range] {
+  width: 100%;
+  min-width: 0;
+  accent-color: #7cc4ff;
+}
+.si-range output {
+  font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  color: #bfe3ff;
+  text-align: right;
+}
+
+.si-chk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #bfe3ff;
+}
+.si-chk input {
+  accent-color: #7cc4ff;
+}
+
+.si-dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  margin: 0;
+}
+.si-dl dt {
+  color: #86abc9;
+}
+.si-dl dd {
+  margin: 0;
+  color: #bfe3ff;
+  font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.si-sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(77, 100, 120, 0.8);
+}
+
+.si-planes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.si-plane {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: 2px 8px;
+  align-items: center;
+  text-align: left;
+  padding: 5px 8px;
+  border: 1px solid rgba(77, 100, 120, 0.6);
+  border-radius: 6px;
+  background: transparent;
+  color: #bfe3ff;
+  font-family: inherit;
+  cursor: pointer;
+}
+.si-plane:hover {
+  border-color: #7cc4ff;
+}
+.si-plane i {
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.si-plane em {
+  font-style: normal;
+  color: #86abc9;
+  font-size: 11px !important;
+  font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+.si-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.si-card {
+  padding: 10px;
+  border: 1px solid rgba(77, 100, 120, 0.6);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.si-card h5 {
+  margin: 0;
+  color: #bfe3ff;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+.si-card p {
+  margin: 0;
+  font-size: 11px !important;
+  line-height: 1.4;
+}
+
+.si-fig {
+  position: relative;
+  height: 88px;
+}
+.si-fig canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.si-fig.si-map {
+  height: 150px;
+}
+
+.si-pal {
+  display: flex;
+  height: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.si-pal div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px !important;
+  overflow: hidden;
+}
+
+.si-bands div {
+  display: grid;
+  grid-template-columns: 52px 1fr 44px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.si-bands div i {
+  height: 8px;
+  border-radius: 4px;
+  background: #7cc4ff;
+}
+.si-bands div em {
+  font-style: normal;
+  font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  color: #bfe3ff;
+  text-align: right;
 }
 
 * {
