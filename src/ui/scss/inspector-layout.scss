@@ -536,3 +536,11 @@ $mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
 #right-toolbar {
     display: none;
 }
+
+// select by value: the hint beside the tolerance field
+.value-select-hint {
+    margin: 0 8px;
+    color: #bfe3ff;
+    font-size: 12px;
+    white-space: nowrap;
+}

@@ -185,6 +185,8 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
     events.function('view.layout', () => layout);
     events.function('view.quadModes', () => QUAD_MODES);
     events.function('view.detailThreshold', () => detailThreshold);
+    // a measured range, for select-by-value tolerances
+    events.function('view.rangeOf', (m: InspectMode) => ranges.get(m));
 
     events.on('view.setInspect', (value: InspectMode) => {
         if (!INSPECT_MODES.includes(value) || value === mode) return;

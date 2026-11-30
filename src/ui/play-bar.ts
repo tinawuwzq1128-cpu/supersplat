@@ -143,12 +143,12 @@ class PlayBar extends Container {
                 }
                 case 'normals':
                     single('normals');
-                    events.fire('tool.lassoSelection');
-                    toast('Normals: each colour is one facing direction. Lasso the patches of one colour to take them as the figure.');
+                    if (events.invoke('tool.active') !== 'valueSelection') events.fire('tool.valueSelection');
+                    toast('Click any splat to select everything facing the same way. Shift adds, Ctrl removes.');
                     break;
                 case 'colourpick':
                     single('off');
-                    events.fire('tool.eyedropperSelection');
+                    if (events.invoke('tool.active') !== 'valueSelection') events.fire('tool.valueSelection');
                     toast('Click a splat to select that colour everywhere, across separate objects.');
                     break;
                 case 'depth':

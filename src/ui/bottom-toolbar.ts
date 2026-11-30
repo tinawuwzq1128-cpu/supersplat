@@ -17,6 +17,7 @@ import pickerSvg from './svg/select-picker.svg';
 import polygonSvg from './svg/select-poly.svg';
 import sphereBrushSvg from './svg/select-sphere-brush.svg';
 import sphereSvg from './svg/select-sphere.svg';
+import valueSvg from './svg/select-value.svg';
 import undoSvg from './svg/undo.svg';
 import type { Tooltips } from './tooltips';
 // import cropSvg from './svg/crop.svg';
@@ -238,6 +239,13 @@ class BottomToolbar extends Container {
             { tool: 'floodSelection', svg: floodSvg, localeKey: 'tooltip.bottom-toolbar.flood-selection' }
         ]);
 
+        // select by value (Splat Inspector fork)
+        const valuePick = new Button({
+            id: 'bottom-toolbar-value',
+            class: 'toolbar-tool'
+        });
+        valuePick.dom.setAttribute('aria-label', 'Select by value');
+
         const sphereBrush = new Button({
             id: 'bottom-toolbar-sphere-brush',
             class: 'toolbar-tool'
@@ -303,6 +311,7 @@ class BottomToolbar extends Container {
         picker.dom.appendChild(createSvg(pickerSvg));
         brush.dom.appendChild(createSvg(brushSvg));
         sphereBrush.dom.appendChild(createSvg(sphereBrushSvg));
+        valuePick.dom.appendChild(createSvg(valueSvg));
         sphere.dom.appendChild(createSvg(sphereSvg));
         box.dom.appendChild(createSvg(boxSvg));
         measure.dom.appendChild(createSvg(measureSvg));
@@ -319,7 +328,7 @@ class BottomToolbar extends Container {
         this.append(undo);
         this.append(redo);
         this.append(new Element({ class: 'toolbar-separator' }));
-        this.append(well(picker, brush, polygon, eyedropper));
+        this.append(well(picker, brush, polygon, eyedropper, valuePick));
         this.append(new Element({ class: 'toolbar-separator' }));
         this.append(well(sphereBrush, sphere, box));
         // crop belongs in the well above when it returns
@@ -334,6 +343,7 @@ class BottomToolbar extends Container {
         redo.dom.addEventListener('click', () => events.fire('edit.redo'));
 
         brush.dom.addEventListener('click', () => events.fire('tool.brushSelection'));
+        valuePick.dom.addEventListener('click', () => events.fire('tool.valueSelection'));
         sphereBrush.dom.addEventListener('click', () => events.fire('tool.sphereBrushSelection'));
         picker.dom.addEventListener('click', () => events.fire('tool.rectSelection'));
         sphere.dom.addEventListener('click', () => events.fire('tool.sphereSelection'));
@@ -361,6 +371,7 @@ class BottomToolbar extends Container {
 
         events.on('tool.activated', (toolName: string) => {
             picker.class[toolName === 'rectSelection' ? 'add' : 'remove']('active');
+            valuePick.class[toolName === 'valueSelection' ? 'add' : 'remove']('active');
             brush.class[toolName === 'brushSelection' ? 'add' : 'remove']('active');
             sphereBrush.class[toolName === 'sphereBrushSelection' ? 'add' : 'remove']('active');
             sphere.class[toolName === 'sphereSelection' ? 'add' : 'remove']('active');
@@ -384,6 +395,9 @@ class BottomToolbar extends Container {
         tooltips.register(
             sphereBrush,
             tooltip('tooltip.bottom-toolbar.sphere-brush-selection', 'tool.sphereBrushSelection')
+        );
+        tooltips.register(valuePick, () =>
+            'Select by value: click a splat in any view to select every splat with a similar colour, depth, facing direction or detail'
         );
         tooltips.register(sphere, tooltip('tooltip.bottom-toolbar.sphere-selection'));
         tooltips.register(box, tooltip('tooltip.bottom-toolbar.box-selection'));

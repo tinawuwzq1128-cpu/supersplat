@@ -967,6 +967,175 @@ const registerEditorEvents = (events: Events, editHistory: EditHistory, scene: S
         }
     );
 
+    // Select by value (Splat Inspector fork): pick the splat under a click,
+    // read the value the clicked view shows for it, and select every splat
+    // within the tolerance of that value. In the four-view layout the
+    // quadrant decides the view and the point is mapped back to the full frame.
+    const halfToFloat = (h: number) => {
+        const sign = h & 0x8000 ? -1 : 1;
+        const exp = (h >> 10) & 0x1f;
+        const frac = h & 0x3ff;
+        if (exp === 0) return sign * 2 ** -14 * (frac / 1024);
+        if (exp === 31) return frac ? NaN : sign * Infinity;
+        return sign * 2 ** (exp - 15) * (1 + frac / 1024);
+    };
+
+    // the picked splat's static data: centre, scale, rotation and opacity
+    const readGaussian = async (splat: Splat, index: number) => {
+        const resource = splat.resource;
+        const texA = resource.getTexture('transformA');
+        const texB = resource.getTexture('transformB');
+        const texC = resource.getTexture('splatColor');
+        const row = splat.instances.sourceRow[index];
+        const x = row % texA.width;
+        const y = Math.floor(row / texA.width);
+        const [a, b, c] = (await Promise.all([
+            texA.read(x, y, 1, 1, { immediate: true }),
+            texB.read(x, y, 1, 1, { immediate: true }),
+            texC.read(x, y, 1, 1, { immediate: true })
+        ])) as [Uint32Array, Uint16Array, Uint16Array];
+        const f = new Float32Array(new Uint32Array([a[0], a[1], a[2]]).buffer);
+        const qx = halfToFloat(a[3] & 0xffff);
+        const qy = halfToFloat(a[3] >>> 16);
+        const qz = halfToFloat(b[3]);
+        const qw = Math.sqrt(Math.max(0, 1 - qx * qx - qy * qy - qz * qz));
+        const scale = [halfToFloat(b[0]), halfToFloat(b[1]), halfToFloat(b[2])];
+        const axes = [
+            new Vec3(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz), 2 * (qx * qz - qw * qy)),
+            new Vec3(2 * (qx * qy - qw * qz), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz + qw * qx)),
+            new Vec3(2 * (qx * qz + qw * qy), 2 * (qy * qz - qw * qx), 1 - 2 * (qx * qx + qy * qy))
+        ];
+        const shortest = scale[0] <= scale[1] && scale[0] <= scale[2] ? 0 : scale[1] <= scale[2] ? 1 : 2;
+        return {
+            center: new Vec3(f[0], f[1], f[2]),
+            scale,
+            normal: axes[shortest],
+            opacity: halfToFloat(c[3])
+        };
+    };
+
+    events.function(
+        'select.valueMatch',
+        (op: 'add' | 'remove' | 'set' | 'intersect', point: { x: number; y: number }, tolerance = 0.15) => {
+            if (!point) return;
+            let nx = Math.max(0, Math.min(1, point.x));
+            let ny = Math.max(0, Math.min(1, point.y));
+            let view = events.invoke('view.inspect') as string;
+            if (events.invoke('view.layout') === 'quad') {
+                const modes = events.invoke('view.quadModes') as string[];
+                const qx = nx < 0.5 ? 0 : 1;
+                const qy = ny < 0.5 ? 0 : 1;
+                view = modes[qy * 2 + qx];
+                nx = Math.max(0, Math.min(1, (nx - qx * 0.5) * 2));
+                ny = Math.max(0, Math.min(1, (ny - qy * 0.5) * 2));
+            }
+            const tol = Math.min(1, Math.max(0, Number.isFinite(tolerance) ? tolerance : 0.15));
+
+            return runSelectionGesture(scene.commandQueue, {
+                snapshot: gestureSnapshot,
+                run: async ({ frame, footprint, splats }, ctx) => {
+                    const { width, height } = frame.target;
+                    if (!width || !height) return;
+
+                    for (const splat of splats) {
+                        if (!splat.scene) continue;
+                        const { ids } = await scene.camera.pickIds(
+                            ctx,
+                            frame,
+                            splat,
+                            'set',
+                            footprint,
+                            nx,
+                            ny,
+                            1 / width,
+                            1 / height
+                        );
+                        const pickId = ids[0];
+                        if (pickId === undefined || pickId === 0xffffffff || pickId >= splat.instances.count) {
+                            continue;
+                        }
+
+                        const world = splat.entity.getWorldTransform();
+                        const options = {
+                            entityMatrix: world,
+                            viewMatrix: frame.view,
+                            viewProjection: frame.projection.clone().mul(frame.view),
+                            cameraPos: frame.position
+                        };
+
+                        let mask;
+                        if (view === 'off' || !view) {
+                            // colour: the view-dependent colour from the gesture's camera
+                            mask = await scene.dataProcessor.colorMatch(splat, pickId, tol, {
+                                entityMatrix: world,
+                                cameraPos: frame.position
+                            });
+                        } else {
+                            const g = await readGaussian(splat, pickId);
+                            const worldCenter = world.transformPoint(g.center, new Vec3());
+                            const span = (m: string, fallback: number) => {
+                                const r = events.invoke('view.rangeOf', m) as [number, number] | undefined;
+                                return r ? Math.max(r[1] - r[0], 1e-9) : fallback;
+                            };
+                            let mode: number;
+                            let min: number;
+                            let max: number;
+                            if (view === 'normals' || view === 'shaded') {
+                                // facing direction: within tolerance x 90 degrees
+                                const n = world.transformVector(g.normal, new Vec3()).normalize();
+                                options.cameraPos = n;
+                                mode = 96;
+                                min = Math.cos(tol * Math.PI * 0.5);
+                                max = 2;
+                            } else if (view === 'depth') {
+                                const v = frame.view.transformPoint(worldCenter, new Vec3());
+                                const d = -v.z;
+                                const band = tol * span('depth', Math.max(d, 1e-3));
+                                mode = 4;
+                                min = d - band;
+                                max = d + band;
+                            } else if (view === 'detail' || view === 'size') {
+                                // detail is log surface area; the band is a share of its range
+                                const area = g.scale.reduce((sum, v) => sum + v * v, 0);
+                                const k = Math.exp(tol * span('detail', 4));
+                                mode = 13;
+                                min = area / k;
+                                max = area * k;
+                            } else if (view === 'opacity') {
+                                mode = 8;
+                                min = g.opacity - tol;
+                                max = g.opacity + tol;
+                            } else {
+                                // distance from origin
+                                const d = worldCenter.length();
+                                const band = tol * span('distance', Math.max(d, 1e-3));
+                                mode = 3;
+                                min = d - band;
+                                max = d + band;
+                            }
+                            mask = await scene.dataProcessor.selectByRange(splat, mode, {
+                                ...options,
+                                min,
+                                max,
+                                numBins: 0,
+                                rangeStart: 0,
+                                rangeEnd: 0
+                            });
+                        }
+
+                        let selectOp: SelectOp;
+                        try {
+                            selectOp = new SelectOp(splat, op, mask);
+                        } finally {
+                            scene.dataProcessor.releaseMask(mask);
+                        }
+                        await ctx.apply(selectOp);
+                    }
+                }
+            });
+        }
+    );
+
     events.on('select.hide', () => withActive(() => api.selection.hide()));
 
     events.on('select.unhide', () => {

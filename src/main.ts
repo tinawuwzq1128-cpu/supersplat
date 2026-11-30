@@ -37,6 +37,7 @@ import { ScaleTool } from './tools/scale-tool';
 import { SphereBrushSelection } from './tools/sphere-brush-selection';
 import { SphereSelection } from './tools/sphere-selection';
 import { ToolManager } from './tools/tool-manager';
+import { ValueSelection } from './tools/value-selection';
 import { registerTrackManagerEvents } from './track-manager';
 import { registerTransformHandlerEvents } from './transform-handler';
 import { registerBoundDimensionsOverlay } from './ui/bound-dimensions-overlay';
@@ -267,6 +268,10 @@ const main = async () => {
     toolManager.register(
         'eyedropperSelection',
         new EyedropperSelection(events, editorUI.toolsContainer.dom, editorUI.canvasContainer)
+    );
+    toolManager.register(
+        'valueSelection',
+        new ValueSelection(events, editorUI.toolsContainer.dom, editorUI.canvasContainer)
     );
     toolManager.register('move', new MoveTool(events, scene));
     toolManager.register('rotate', new RotateTool(events, scene));

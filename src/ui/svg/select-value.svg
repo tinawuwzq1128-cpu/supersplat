@@ -1,0 +1,8 @@
+<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- a 2x2 grid of views, one picked by a pointer -->
+  <rect x="10.5" y="10.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/>
+  <rect x="20.5" y="10.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/>
+  <rect x="10.5" y="20.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/>
+  <rect x="20.5" y="20.5" width="7" height="7" rx="1" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.2"/>
+  <path d="M22.5 22.2 L22.5 30.2 L24.6 28.2 L26.1 31.2 L27.4 30.6 L25.9 27.6 L28.8 27.4 Z" fill="currentColor"/>
+</svg>

@@ -275,6 +275,27 @@ fn computeSplatValue(index: u32, valueOut: ptr<function, f32>, selectedOut: ptr<
         if (uniforms.propMode == 18) { value *= 360.0; }
     } ${shDispatch} else if (uniforms.propMode >= 93 && uniforms.propMode <= 95) {
         value = (textureLoad(splatColor, s.uv, 0).rgb[uniforms.propMode - 93] - 0.5) / 0.28209479177387814;
+    } else if (uniforms.propMode == 96) {
+        // facing alignment (Splat Inspector fork): |cos| of the angle between
+        // the splat's normal - its shortest axis, in world space - and a
+        // reference direction passed in cameraWorldPos
+        let dataA = textureLoad(transformA, s.uv, 0);
+        let dataB = textureLoad(transformB, s.uv, 0);
+        let xy = unpack2x16float(dataA.w);
+        let qx = xy.x;
+        let qy = xy.y;
+        let qz = dataB.w;
+        let qw = sqrt(max(0.0, 1.0 - qx * qx - qy * qy - qz * qz));
+        var n = vec3f(2.0 * (qx * qz + qw * qy), 2.0 * (qy * qz - qw * qx), 1.0 - 2.0 * (qx * qx + qy * qy));
+        let sc = dataB.xyz;
+        if (sc.x <= sc.y && sc.x <= sc.z) {
+            n = vec3f(1.0 - 2.0 * (qy * qy + qz * qz), 2.0 * (qx * qy + qw * qz), 2.0 * (qx * qz - qw * qy));
+        } else if (sc.y <= sc.z) {
+            n = vec3f(2.0 * (qx * qy - qw * qz), 1.0 - 2.0 * (qx * qx + qz * qz), 2.0 * (qy * qz + qw * qx));
+        }
+        let paletteWord = instancePalette[index];
+        let nw = (uniforms.entityMatrix * paletteMatrix(paletteWord & 0xffffu) * vec4f(n, 0.0)).xyz;
+        value = abs(dot(normalize(nw), uniforms.cameraWorldPos));
     }
     if (uniforms.logBins != 0u) {
         value = signedLog1p(value);
