@@ -4964,6 +4964,13 @@
   display: none;
 }
 
+.value-select-hint {
+  margin: 0 8px;
+  color: #bfe3ff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 * {
   font-size: 12px;
   -webkit-user-select: none;
