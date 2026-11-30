@@ -54,11 +54,7 @@ class EditorUI {
     tooltips: Tooltips;
 
     constructor(events: Events) {
-        // favicon
-        const link = document.createElement('link');
-        link.rel = 'icon';
-        link.href = logo;
-        document.head.appendChild(link);
+        // the favicon is the Splat Inspector icon linked from index.html
 
         // app
         const appContainer = new Container({
