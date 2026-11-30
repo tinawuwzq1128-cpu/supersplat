@@ -35,13 +35,13 @@ $well-radius: 8px;
 $fade: 0.1s ease-out;
 $fade-out: 0.06s ease-out;
 
-$bcg-button-hover: #2c2c2c;
-$bcg-tool-well: #232323;
+$bcg-button-hover: #2f3540;
+$bcg-tool-well: #1a1b1e;
 $bcg-tool-hover: rgba($clr-hilight, 0.3);
 $bcg-bare-hover: rgba(0, 0, 0, 0.15);
 $bcg-bare-pressed: rgba(0, 0, 0, 0.4);
-$bcg-switch-ghost: #1f1f1f;
-$bcg-switch-dimmed: #242424;
+$bcg-switch-ghost: #191a1d;
+$bcg-switch-dimmed: #1d1e21;
 
 // PCUI's button lights hover and focus with an orange glow; the controls
 // replace it. A state applies to a live control only. Hover and press snap

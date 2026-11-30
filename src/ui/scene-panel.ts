@@ -3,14 +3,12 @@ import { Container, Label } from '@playcanvas/pcui';
 import type { Events } from '../events';
 
 import type { ClipboardMenu } from './clipboard-menu';
-import { ColorPanel } from './color-panel';
 import { i18n } from './localization';
 import { SplatList } from './splat-list';
 import sceneImportSvg from './svg/import.svg';
 import sceneNewSvg from './svg/new.svg';
 import soloSvg from './svg/solo.svg';
 import type { Tooltips } from './tooltips';
-import { Transform } from './transform';
 
 const createSvg = (svgString: string) => {
     const decodedStr = decodeURIComponent(svgString.substring('data:image/svg+xml,'.length));
@@ -18,7 +16,7 @@ const createSvg = (svgString: string) => {
 };
 
 class ScenePanel extends Container {
-    constructor(events: Events, tooltips: Tooltips, clipboardMenu: ClipboardMenu, args = {}) {
+    constructor(events: Events, tooltips: Tooltips, _clipboardMenu: ClipboardMenu, args = {}) {
         args = {
             ...args,
             id: 'scene-panel',
@@ -100,8 +98,7 @@ class ScenePanel extends Container {
 
         this.append(sceneHeader);
         this.append(splatListContainer);
-        this.append(new Transform(events, clipboardMenu));
-        this.append(new ColorPanel(events, clipboardMenu));
+        // the transform and colour sections live on their own dock pages
     }
 }
 

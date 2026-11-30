@@ -109,7 +109,7 @@ const OCCLUSION_BLOCK = 8;
 const roundUp = (value: number, alignment: number) => Math.ceil(value / alignment) * alignment;
 
 // projector viewMode values for Scene.viewOverride
-const VIEW_MODES = { property: 1, selection: 2, layers: 3, shaded: 4, normals: 5, depth: 6 };
+const VIEW_MODES = { property: 1, selection: 2, layers: 3, shaded: 4, normals: 5, depth: 6, detail: 7 };
 
 // a float's bit pattern as an int, for the log-spaced sort keys
 const floatBits = new Float32Array(1);
@@ -662,7 +662,8 @@ class ProjectedSplatRenderer {
             new UniformFormat('viewMode', UNIFORMTYPE_UINT),
             new UniformFormat('viewProp', UNIFORMTYPE_UINT),
             new UniformFormat('viewRange', UNIFORMTYPE_VEC2),
-            new UniformFormat('viewColor', UNIFORMTYPE_VEC4)
+            new UniformFormat('viewColor', UNIFORMTYPE_VEC4),
+            new UniformFormat('splatScale', UNIFORMTYPE_FLOAT)
         ]);
         const bindGroupFormat = new BindGroupFormat(this.device, [
             new BindStorageBufferFormat('sortKeys', SHADERSTAGE_COMPUTE),
@@ -1271,6 +1272,7 @@ class ProjectedSplatRenderer {
                 'viewColor',
                 viewOverride?.layerColors?.get(splat.uid) ?? viewOverride?.color ?? [1, 1, 1, 1]
             );
+            compute.setParameter('splatScale', this.scene.splatScale);
             compute.setParameter('prevDepthMax', this.depthMax);
             compute.setParameter('prevViewProj', this.prevViewProjection.data);
             compute.setParameter('prevView', this.prevView.data);

@@ -12,6 +12,7 @@ import { BottomToolbar } from './bottom-toolbar';
 import { CameraInfoOverlay } from './camera-info-overlay';
 import { ClipboardMenu } from './clipboard-menu';
 import { DataPanel } from './data-panel';
+import { Dock } from './dock';
 import { ExportPopup } from './export-popup';
 import { ImageSettingsDialog } from './image-settings-dialog';
 import { ImportReviewDialog } from './import-review-dialog';
@@ -21,12 +22,13 @@ import { ModeToolbar } from './mode-toolbar';
 import { OverdrawLegend } from './overdraw-legend';
 import { OverlaysPanel } from './overlays-panel';
 import { PerfOverlay } from './perf-overlay';
+import { PlayBar } from './play-bar';
 import logo from './playcanvas-logo.png';
 import type { ShowOptions } from './popup';
 import { Popup } from './popup';
 import { Progress } from './progress';
 import { PublishSettingsDialog } from './publish-settings-dialog';
-import { RightToolbar } from './right-toolbar';
+import { QuadView } from './quad-view';
 import { ScenePanel } from './scene-panel';
 import { SettingsPanel } from './settings-panel';
 import { ShortcutsPopup } from './shortcuts-popup';
@@ -36,6 +38,7 @@ import { TimelinePanel } from './timeline-panel';
 import { Tooltips } from './tooltips';
 import { VideoSettingsDialog } from './video-settings-dialog';
 import { ViewCube } from './view-cube';
+import { ViewTab } from './view-tab';
 
 // ts compiler and vscode find this type, but eslint does not
 type FilePickerAcceptType = unknown;
@@ -126,7 +129,6 @@ class EditorUI {
         const settingsPanel = new SettingsPanel(events, tooltips);
         const overlaysPanel = new OverlaysPanel(events, tooltips);
         const bottomToolbar = new BottomToolbar(events, tooltips);
-        const rightToolbar = new RightToolbar(events, tooltips);
         const modeToolbar = new ModeToolbar(events, tooltips);
         const menu = new Menu(events);
         const cameraInfoOverlay = new CameraInfoOverlay(events, tooltips);
@@ -134,6 +136,8 @@ class EditorUI {
         const overdrawLegend = new OverdrawLegend(events);
 
         canvasContainer.dom.appendChild(canvas);
+        // the four-view grid sits right over the canvas, under everything else
+        canvasContainer.append(new QuadView(events));
         canvasContainer.append(annotationContainer);
         canvasContainer.append(cameraInfoOverlay);
         canvasContainer.append(perfOverlay);
@@ -141,16 +145,9 @@ class EditorUI {
         canvasContainer.append(toolsContainer);
         // above the tools container, so it stays clickable while a selection tool is active
         canvasContainer.append(appLabel);
-        canvasContainer.append(scenePanel);
         canvasContainer.append(bottomToolbar);
-        canvasContainer.append(rightToolbar);
-        canvasContainer.append(modeToolbar);
         canvasContainer.append(menu);
-
-        // the option popups come after the toolbars so their select dropdowns,
-        // which can extend past the panel bounds, paint above them
-        canvasContainer.append(settingsPanel);
-        canvasContainer.append(overlaysPanel);
+        canvasContainer.append(new ViewTab(events, modeToolbar));
 
         // view axes container
         const viewCube = new ViewCube(events);
@@ -181,7 +178,11 @@ class EditorUI {
             dataPanel.hidden = panel !== 'splatData';
         });
 
+        // Splat Inspector layout: Playing with splats on the left, the
+        // viewport in the middle, the master panel (dock) on the right
+        editorContainer.append(new PlayBar(events));
         editorContainer.append(mainContainer);
+        editorContainer.append(new Dock(events, tooltips, clipboardMenu, scenePanel, overlaysPanel, settingsPanel));
 
         // message popup
         const popup = new Popup(tooltips);

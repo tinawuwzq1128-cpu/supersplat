@@ -191,11 +191,14 @@ struct ProjectorUniforms {
     // analysis views for render_view: 0 off, 1 colour by property (viewProp
     // uses the histogram's property modes, mapped over viewRange), 2 selection
     // highlight, 3 flat layer colour (viewColor), 4 shaded by splat normal,
-    // 5 normals as RGB, 6 greyscale depth over viewRange (Inspect views)
+    // 5 normals as RGB, 6 greyscale depth over viewRange, 7 detail heat map
+    // (Inspect views)
     viewMode: u32,
     viewProp: u32,
     viewRange: vec2f,
-    viewColor: vec4f
+    viewColor: vec4f,
+    // display-only splat enlargement (Playing with splats: brushstrokes)
+    splatScale: f32
 }
 
 // Turbo colour map (polynomial fit): blue at 0, red at 1
@@ -319,7 +322,8 @@ fn main(
     }
 
     let a = textureLoad(transformA, uv, 0);
-    let b = textureLoad(transformB, uv, 0);
+    let bSource = textureLoad(transformB, uv, 0);
+    let b = vec4f(bSource.xyz * uniforms.splatScale, bSource.w);
     let packedRotation = unpack2x16float(a.w);
     let rotation = vec4f(packedRotation, b.w, sqrt(max(0.0, 1.0 - dot(vec3f(packedRotation, b.w), vec3f(packedRotation, b.w)))));
     let localCenter = bitcast<vec3f>(a.xyz);
@@ -602,6 +606,18 @@ fn main(
                 nv = -nv;
             }
             color = vec4f(nv * 0.5 + 0.5, color.a);
+        } else if (uniforms.viewMode == 7u) {
+            // detail heat map: small splats are where training refined most.
+            // log surface area over viewRange (its 2nd-98th percentiles),
+            // inverted so fine = hot; viewColor.x hides splats below a detail
+            let area = max(dot(b.xyz, b.xyz), 1e-30);
+            let t = clamp((log(area) - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
+            let detail = 1.0 - t;
+            if (detail < uniforms.viewColor.x) {
+                color = vec4f(color.rgb, 0.0);
+            } else {
+                color = vec4f(turbo(detail), max(color.a, 0.35));
+            }
         } else if (uniforms.viewMode == 6u) {
             // depth: camera distance over viewRange, near = white, far = black
             let t = clamp((depth - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
