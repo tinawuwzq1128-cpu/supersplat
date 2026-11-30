@@ -5,8 +5,8 @@
     "display": "fullscreen",
     "start_url": "./",
     "scope": "./",
-    "background_color": "#000000",
-    "theme_color": "#000000",
+    "background_color": "#1f2023",
+    "theme_color": "#1f2023",
     "icons": [
         {
             "src": "./static/icons/logo-192.png",
@@ -17,20 +17,6 @@
             "src": "./static/icons/logo-512.png",
             "sizes": "512x512",
             "type": "image/png"
-        }
-    ],
-    "screenshots": [
-        {
-            "src": "./static/images/screenshot-narrow.jpg",
-            "type": "image/jpeg",
-            "sizes": "2160x3840",
-            "form_factor": "narrow"
-        },
-        {
-            "src": "./static/images/screenshot-wide.jpg",
-            "type": "image/jpeg",
-            "sizes": "3840x2160",
-            "form_factor": "wide"
         }
     ],
     "file_handlers": [
