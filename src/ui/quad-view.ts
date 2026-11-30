@@ -49,6 +49,13 @@ class QuadView extends Container {
                 cell.canvas.width = w;
                 cell.canvas.height = h;
             }
+            // the viewport canvas is partly transparent (the grid and overlays
+            // blend over a cleared background), so wipe the quadrant first or
+            // each copy lands on the last and moving lines leave trails
+            cell.ctx.globalCompositeOperation = 'copy';
+            cell.ctx.fillStyle = '#1a1b1e';
+            cell.ctx.fillRect(0, 0, w, h);
+            cell.ctx.globalCompositeOperation = 'source-over';
             cell.ctx.drawImage(source, 0, 0, source.width, source.height, 0, 0, w, h);
         });
 
