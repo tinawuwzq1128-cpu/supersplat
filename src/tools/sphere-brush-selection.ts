@@ -30,7 +30,7 @@ class SphereBrushSelection {
         ].forEach(([offset, opacity]) => {
             const stop = document.createElementNS(svg.namespaceURI, 'stop');
             stop.setAttribute('offset', offset);
-            stop.setAttribute('stop-color', '#f60');
+            stop.setAttribute('stop-color', '#7cc4ff');
             stop.setAttribute('stop-opacity', opacity);
             gradient.appendChild(stop);
         });
@@ -106,7 +106,7 @@ class SphereBrushSelection {
                 appendPoint(x, y);
 
                 context.beginPath();
-                context.strokeStyle = '#f60';
+                context.strokeStyle = '#7cc4ff';
                 context.lineCap = 'round';
                 context.lineWidth = radius * 2;
                 context.moveTo(prev.x, prev.y);
@@ -153,7 +153,7 @@ class SphereBrushSelection {
                 // update() draws for it leaves no mark in safari, so paint the
                 // starting dot explicitly
                 context.beginPath();
-                context.fillStyle = '#f60';
+                context.fillStyle = '#7cc4ff';
                 context.arc(prev.x, prev.y, radius, 0, Math.PI * 2);
                 context.fill();
 

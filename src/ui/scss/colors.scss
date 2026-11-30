@@ -1,4 +1,4 @@
-@use 'pcui-theme-grey.scss' as theme;
+@use 'pcui-theme-inspector.scss' as theme;
 
 $text-primary: theme.$text-primary;
 $text-secondary: theme.$text-secondary;
@@ -7,18 +7,18 @@ $text-darkest: theme.$text-darkest;
 
 $error: theme.$error;
 
-$clr-default: #b3aaac;
-$clr-disabled: #7c7678;
-$clr-active: white;
-$clr-hilight: #f60;
-$clr-icon-hilight: #FFAF50;
+$clr-default: #86abc9;
+$clr-disabled: #4d6478;
+$clr-active: #bfe3ff;
+$clr-hilight: #7cc4ff;
+$clr-icon-hilight: #bfe3ff;
 
-$bcg-lighter: #444;
-$bcg-light: #555;
+$bcg-lighter: #2f3a45;
+$bcg-light: #4d6478;
 $bcg-primary: theme.$bcg-primary;
 $bcg-dark: theme.$bcg-dark;
 $bcg-darker: theme.$bcg-darker;
-$bcg-darkest: #181818;
+$bcg-darkest: #151618;
 
 // darken amount when showing modal dialogs
 $bcg-darken: rgba(0, 0, 0, 0.25);

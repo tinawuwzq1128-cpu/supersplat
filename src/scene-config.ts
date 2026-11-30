@@ -1,6 +1,6 @@
 type Color = { r: number; g: number; b: number; a: number };
 
-const DEFAULT_BG_CLR: Color = { r: 0, g: 0, b: 0, a: 1 };
+const DEFAULT_BG_CLR: Color = { r: 0.102, g: 0.106, b: 0.118, a: 1 };
 const DEFAULT_SELECTED_CLR: Color = { r: 1, g: 1, b: 0, a: 1 };
 const DEFAULT_UNSELECTED_CLR: Color = { r: 0, g: 0, b: 1, a: 1 };
 const DEFAULT_LOCKED_CLR: Color = { r: 0, g: 0, b: 0, a: 0.05 };

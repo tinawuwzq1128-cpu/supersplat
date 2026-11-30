@@ -84,7 +84,7 @@ class EditorUI {
         // app label, a link to the about box
         const appLabel = new Label({
             id: 'app-label',
-            text: 'SPLAT INSPECTOR STUDIO · BASED ON SUPERSPLAT '
+            text: 'SPLAT INSPECTOR STUDIO '
         });
         const versionSpan = document.createElement('span');
         versionSpan.textContent = `v${version}`;
