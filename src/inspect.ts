@@ -6,10 +6,9 @@
 // kept in Scene.inspectOverride, so render_view's temporary viewOverride still
 // wins while it renders and the live mode returns afterwards.
 //
-// Four views: the projector renders one colouring per frame, so the quad
-// layout cycles the four colourings frame by frame and copies each finished
-// frame into its quadrant (see QuadView in ui/quad-view.ts). After the scene
-// settles, three more frames are forced so every quadrant catches up.
+// Four views: the projector renders one colouring per pass, so each frame
+// the scene renders is followed by three more renders with the other
+// colourings, and each is copied into its quadrant (QuadView, ui/quad-view.ts).
 import { ElementType } from './element';
 import type { Events } from './events';
 import type { Scene, ViewOverride } from './scene';
@@ -145,20 +144,20 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
     // the modes currently on screen
     const shownModes = () => (layout === 'quad' ? QUAD_MODES : [mode]);
 
-    // quad cycling state
-    let quadIndex = 0;
-    let owedFrames = 0;
-    let ourFrame = false;
+    // four-view state: a frame rendered by the scene, and whether the extra
+    // renders for the other three views are running
     let rendered = false;
+    let extra = false;
 
+    // the scene's own frame always renders the first view (colour), so image
+    // and video exports taken in the four-view layout are in colour
     const applyOverride = () => {
-        scene.inspectOverride = overrideFor(layout === 'quad' ? QUAD_MODES[quadIndex] : mode);
+        scene.inspectOverride = overrideFor(layout === 'quad' ? QUAD_MODES[0] : mode);
     };
 
-    // a change every view must show: re-render all of them
+    // a change every view must show: render again
     const refresh = () => {
         applyOverride();
-        owedFrames = layout === 'quad' ? QUAD_MODES.length : 0;
         scene.forceRender = true;
     };
 
@@ -200,7 +199,6 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
         if (value !== 'single' && value !== 'quad') return;
         if (value === layout) return;
         layout = value;
-        quadIndex = 0;
         lastView = '';
         refresh();
         remeasure();
@@ -243,32 +241,30 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
     events.on('scene.elementRemoved', remeasureSoon);
     events.on('scene.boundChanged', remeasureSoon);
 
-    // the quad cycle. A frame renders with the override set before it; once
-    // it has been submitted, it is copied into its quadrant, the next
-    // colouring is set up, and frames are forced until every quadrant is current
+    // the four views. Once the scene's frame (the colour view) has been
+    // submitted, it is copied into its quadrant, then the other three views
+    // are rendered straight away with their colourings and copied in turn, so
+    // all four move together. Within one task the canvas keeps the same
+    // swap-chain texture, so each copy reads the render just submitted.
     scene.app.on('postrender', () => {
-        rendered = true;
+        if (!extra) rendered = true;
     });
     scene.app.on('frameend', () => {
         if (!rendered) return;
         rendered = false;
-        if (layout !== 'quad') return;
+        if (layout !== 'quad' || scene.lockedRenderMode) return;
 
-        events.fire('view.quadFrame', quadIndex, scene.canvas);
-
-        if (!ourFrame) {
-            // the scene changed: the other quadrants are now stale
-            owedFrames = QUAD_MODES.length - 1;
-        } else if (owedFrames > 0) {
-            owedFrames--;
-        }
-        ourFrame = false;
-
-        quadIndex = (quadIndex + 1) % QUAD_MODES.length;
-        applyOverride();
-        if (owedFrames > 0) {
-            ourFrame = true;
-            scene.forceRender = true;
+        events.fire('view.quadFrame', 0, scene.canvas);
+        extra = true;
+        try {
+            for (let i = 1; i < QUAD_MODES.length; i++) {
+                scene.inspectOverride = overrideFor(QUAD_MODES[i]);
+                scene.app.render();
+                events.fire('view.quadFrame', i, scene.canvas);
+            }
+        } finally {
+            extra = false;
+            applyOverride();
         }
     });
 
