@@ -610,9 +610,20 @@ fn main(
             // detail heat map: small splats are where training refined most.
             // log surface area over viewRange (its 2nd-98th percentiles),
             // inverted so fine = hot; viewColor.x hides splats below a detail
-            let area = max(dot(b.xyz, b.xyz), 1e-30);
-            let t = clamp((log(area) - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
-            let detail = 1.0 - t;
+            // viewColor.y picks the metric: 0 size (small = fine = hot),
+            // 1 elongation (longest over middle axis, needles hot)
+            var detail = 0.0;
+            if (uniforms.viewColor.y > 0.5) {
+                let mx = max(b.x, max(b.y, b.z));
+                let mn = min(b.x, min(b.y, b.z));
+                let md = b.x + b.y + b.z - mx - mn;
+                let e = log(max(mx, 1e-30) / max(md, 1e-30));
+                detail = clamp((e - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
+            } else {
+                let area = max(dot(b.xyz, b.xyz), 1e-30);
+                let t = clamp((log(area) - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
+                detail = 1.0 - t;
+            }
             if (detail < uniforms.viewColor.x) {
                 color = vec4f(color.rgb, 0.0);
             } else {
@@ -620,8 +631,13 @@ fn main(
             }
         } else if (uniforms.viewMode == 6u) {
             // depth: camera distance over viewRange, near = white, far = black
+            // viewColor.y: 0 greyscale, 1 turbo colour map
             let t = clamp((depth - uniforms.viewRange.x) / max(uniforms.viewRange.y - uniforms.viewRange.x, 1e-20), 0.0, 1.0);
-            color = vec4f(vec3f(1.0 - t), color.a);
+            if (uniforms.viewColor.y > 0.5) {
+                color = vec4f(turbo(1.0 - t), color.a);
+            } else {
+                color = vec4f(vec3f(1.0 - t), color.a);
+            }
         } else {
             // clay: a flat splat's normal is its shortest axis; light it two-sided
             // from above left with a little colour kept, so curvature, creases

@@ -7,6 +7,13 @@ import { ColorPanel } from './color-panel';
 import type { OverlaysPanel } from './overlays-panel';
 import type { ScenePanel } from './scene-panel';
 import type { SettingsPanel } from './settings-panel';
+import {
+    buildAnalysePage,
+    buildMeshPage,
+    buildSelectPage,
+    buildTheoryPage,
+    buildViewPage
+} from './si-pages';
 import cameraFrameSelectionSvg from './svg/camera-frame-selection.svg';
 import cameraPanelSvg from './svg/camera-panel.svg';
 import cameraResetSvg from './svg/camera-reset.svg';
@@ -14,6 +21,11 @@ import colorsSvg from './svg/colors.svg';
 import flyCameraSvg from './svg/fly-camera.svg';
 import orbitCameraSvg from './svg/orbit-camera.svg';
 import overlaysSvg from './svg/overlays.svg';
+import valueSvg from './svg/select-value.svg';
+import analyseSvg from './svg/si-analyse.svg';
+import meshSvg from './svg/si-mesh.svg';
+import theorySvg from './svg/si-theory.svg';
+import viewOptsSvg from './svg/si-viewopts.svg';
 import type { Tooltips } from './tooltips';
 import { Transform } from './transform';
 
@@ -22,7 +34,18 @@ const createSvg = (svgString: string) => {
     return new DOMParser().parseFromString(decodedStr, 'image/svg+xml').documentElement;
 };
 
-type PageId = 'scene' | 'transform' | 'colors' | 'overlays' | 'camera' | 'settings';
+type PageId =
+    | 'scene'
+    | 'select'
+    | 'transform'
+    | 'colors'
+    | 'mesh'
+    | 'analyse'
+    | 'viewopts'
+    | 'overlays'
+    | 'camera'
+    | 'settings'
+    | 'theory';
 
 type PageDef = {
     id: PageId;
@@ -32,12 +55,17 @@ type PageDef = {
 };
 
 const PAGES: PageDef[] = [
-    { id: 'scene', title: 'Scene', icon: '' },
-    { id: 'transform', title: 'Transform', icon: '' },
+    { id: 'scene', title: 'Scene', icon: '\uE344' },
+    { id: 'select', title: 'Select & edit', icon: valueSvg },
+    { id: 'transform', title: 'Transform', icon: '\uE111' },
     { id: 'colors', title: 'Colours', icon: colorsSvg },
+    { id: 'mesh', title: 'Planar mesh', icon: meshSvg },
+    { id: 'analyse', title: 'Analyse', icon: analyseSvg },
+    { id: 'viewopts', title: 'View options', icon: viewOptsSvg },
     { id: 'overlays', title: 'Overlays', icon: overlaysSvg },
     { id: 'camera', title: 'Camera', icon: cameraPanelSvg },
-    { id: 'settings', title: 'Settings', icon: '' }
+    { id: 'settings', title: 'Settings', icon: '\uE283' },
+    { id: 'theory', title: 'Theory', icon: theorySvg }
 ];
 
 // The master panel on the right: a column of page icons, and one page shown
@@ -110,6 +138,15 @@ class Dock extends Container {
         pages.get('overlays').append(overlaysPanel);
         pages.get('settings').append(settingsPanel);
 
+        // Splat Inspector's functions, by category
+        buildSelectPage(pages.get('select'), events);
+        const meshPage = buildMeshPage(pages.get('mesh'), events);
+        const analysePage = buildAnalysePage(pages.get('analyse'), events);
+        buildViewPage(pages.get('viewopts'), events);
+        buildTheoryPage(pages.get('theory'));
+        events.function('planarMesh.build', () => meshPage.build());
+        events.function('planarMesh.has', () => meshPage.hasMesh());
+
         // camera page: what the right toolbar held
         const camera = pages.get('camera');
         const cameraButton = (svg: string, text: string, fn: () => void) => {
@@ -147,6 +184,7 @@ class Dock extends Container {
                 buttons.get(def.id).classList.toggle('active', def.id === id);
             });
             title.text = PAGES.find((def) => def.id === id).title;
+            if (id === 'analyse') analysePage.onShow();
         };
 
         PAGES.forEach((def) => buttons.get(def.id).addEventListener('click', () => show(def.id)));

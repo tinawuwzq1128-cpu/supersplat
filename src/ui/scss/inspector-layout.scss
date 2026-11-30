@@ -544,3 +544,284 @@ $mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
     font-size: 12px;
     white-space: nowrap;
 }
+
+// ---------------------------------------------------------------- Splat Inspector pages
+
+.si-page {
+    padding: 4px 12px 24px;
+    color: $mute;
+    font-size: 12px;
+    user-select: none;
+
+    &.pcui-hidden {
+        display: none;
+    }
+
+    * {
+        font-size: inherit;
+    }
+
+    canvas {
+        display: block;
+    }
+}
+
+.si-sec {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba($line, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.si-h {
+    margin: 0;
+    color: $ink;
+    font-size: 12.5px !important;
+    font-weight: 600;
+}
+
+.si-note {
+    margin: 0;
+    font-size: 11.5px !important;
+    line-height: 1.45;
+    color: $mute;
+}
+
+.si-btn {
+    @extend %si-button;
+    padding: 5px 9px;
+    flex: 1 1 auto;
+
+    &.si-wide {
+        width: 100%;
+    }
+
+    &.si-left {
+        text-align: left;
+    }
+
+    &.si-go {
+        background: rgba($acc, 0.15);
+        border-color: $acc;
+        font-weight: 600;
+
+        &:hover:not(:disabled) {
+            background: $acc;
+            color: $on-acc;
+        }
+    }
+}
+
+.si-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.si-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    button {
+        @extend %si-button;
+        flex: 1 1 auto;
+        padding: 4px 6px;
+    }
+}
+
+.si-range {
+    display: grid;
+    grid-template-columns: 104px 1fr 44px;
+    align-items: center;
+    gap: 6px;
+
+    span {
+        color: $mute;
+    }
+
+    input[type='range'] {
+        width: 100%;
+        min-width: 0;
+        accent-color: $acc;
+    }
+
+    output {
+        font-family: $mono;
+        color: $ink;
+        text-align: right;
+    }
+}
+
+.si-chk {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $ink;
+
+    input {
+        accent-color: $acc;
+    }
+}
+
+.si-dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+    margin: 0;
+
+    dt {
+        color: $mute;
+    }
+
+    dd {
+        margin: 0;
+        color: $ink;
+        font-family: $mono;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+}
+
+.si-sw {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba($line, 0.8);
+}
+
+.si-planes {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.si-plane {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    gap: 2px 8px;
+    align-items: center;
+    text-align: left;
+    padding: 5px 8px;
+    border: 1px solid rgba($line, 0.6);
+    border-radius: 6px;
+    background: transparent;
+    color: $ink;
+    font-family: inherit;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $acc;
+    }
+
+    i {
+        grid-row: span 2;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+    }
+
+    em {
+        font-style: normal;
+        color: $mute;
+        font-size: 11px !important;
+        font-family: $mono;
+    }
+}
+
+.si-analysis {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.si-card {
+    padding: 10px;
+    border: 1px solid rgba($line, 0.6);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    h5 {
+        margin: 0;
+        color: $ink;
+        font-size: 12px !important;
+        font-weight: 600;
+    }
+
+    p {
+        margin: 0;
+        font-size: 11px !important;
+        line-height: 1.4;
+    }
+}
+
+.si-fig {
+    position: relative;
+    height: 88px;
+
+    canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    &.si-map {
+        height: 150px;
+    }
+}
+
+.si-pal {
+    display: flex;
+    height: 24px;
+    border-radius: 4px;
+    overflow: hidden;
+
+    div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: $mono;
+        font-size: 10px !important;
+        overflow: hidden;
+    }
+}
+
+.si-bands div {
+    display: grid;
+    grid-template-columns: 52px 1fr 44px;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+
+    i {
+        height: 8px;
+        border-radius: 4px;
+        background: $acc;
+    }
+
+    em {
+        font-style: normal;
+        font-family: $mono;
+        color: $ink;
+        text-align: right;
+    }
+}

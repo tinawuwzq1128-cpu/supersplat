@@ -38,6 +38,9 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
     let mode: InspectMode = 'off';
     let layout: ViewLayout = 'quad';
     let detailThreshold = 0;
+    // depth colour map (0 greyscale, 1 turbo) and heat metric (0 size, 1 elongation)
+    let depthColormap = 0;
+    let heatMetric = 0;
 
     // measured ranges, by mode
     const ranges = new Map<InspectMode, [number, number]>();
@@ -133,9 +136,13 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
             case 'shaded':
                 return { mode: 'shaded' };
             case 'depth':
-                return { mode: 'depth', range: ranges.get('depth') ?? [0, 1] };
+                return { mode: 'depth', range: ranges.get('depth') ?? [0, 1], color: [0, depthColormap, 0, 0] };
             case 'detail':
-                return { mode: 'detail', range: ranges.get('detail') ?? [-10, 0], color: [detailThreshold, 0, 0, 0] };
+                return {
+                    mode: 'detail',
+                    range: heatMetric === 1 ? [0, Math.log(8)] : (ranges.get('detail') ?? [-10, 0]),
+                    color: [detailThreshold, heatMetric, 0, 0]
+                };
             default:
                 return { mode: 'property', prop: PROP_MODE[PROPERTY[m].prop], range: ranges.get(m) ?? [0, 1] };
         }
@@ -211,6 +218,19 @@ const registerInspectEvents = (events: Events, scene: Scene) => {
         detailThreshold = Math.max(0, Math.min(0.99, value));
         refresh();
         events.fire('view.detailThreshold', detailThreshold);
+    });
+
+    events.function('view.depthColormap', () => depthColormap);
+    events.on('view.setDepthColormap', (value: number) => {
+        depthColormap = value ? 1 : 0;
+        refresh();
+        events.fire('view.depthColormap', depthColormap);
+    });
+    events.function('view.heatMetric', () => heatMetric);
+    events.on('view.setHeatMetric', (value: number) => {
+        heatMetric = value ? 1 : 0;
+        refresh();
+        events.fire('view.heatMetric', heatMetric);
     });
 
     // display-only splat enlargement (Playing with splats: brushstrokes)

@@ -30,11 +30,7 @@ const GROUPS: Group[] = [
         title: 'The seam → montage-entourage',
         text: 'Set the hard planar model inside the soft cloud of splats.',
         tries: [
-            {
-                id: 'seam',
-                label: 'Overlay the planar mesh',
-                disabled: 'The planar mesher has not been ported to the Studio yet. Use it in Splat Inspector.'
-            }
+            { id: 'seam', label: 'Overlay the planar mesh' }
         ]
     },
     {
@@ -150,6 +146,12 @@ class PlayBar extends Container {
                     single('off');
                     if (events.invoke('tool.active') !== 'valueSelection') events.fire('tool.valueSelection');
                     toast('Click a splat to select that colour everywhere, across separate objects.');
+                    break;
+                case 'seam':
+                    single('off');
+                    events.fire('dock.show', 'mesh');
+                    toast('Building the planar mesh: it is added as its own layer over the splats.');
+                    events.invoke('planarMesh.build');
                     break;
                 case 'depth':
                     single('depth');

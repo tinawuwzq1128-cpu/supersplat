@@ -57,8 +57,19 @@ class ValueSelection {
         selectToolbar.append(toleranceInput);
         canvasContainer.append(selectToolbar);
 
+        // the default op for an unmodified click (the Select & edit page's
+        // Replace / Add / Subtract); Shift and Ctrl still override it
+        let defaultOp: 'set' | 'add' | 'remove' = 'set';
+
         toleranceInput.on('change', () => {
             tolerance = clamp01(toleranceInput.value ?? tolerance);
+            events.fire('valueSelection.tolerance', tolerance);
+        });
+        events.on('valueSelection.setTolerance', (value: number) => {
+            toleranceInput.value = clamp01(value);
+        });
+        events.on('valueSelection.setOp', (op: 'set' | 'add' | 'remove') => {
+            defaultOp = op;
         });
 
         const toNormalizedPoint = (event: PointerEvent): NormalizedPoint => {
@@ -119,7 +130,8 @@ class ValueSelection {
                 resetPointer();
                 finishing = true;
                 try {
-                    await events.invoke('select.valueMatch', opFromModifiers(event), toNormalizedPoint(event), tolerance);
+                    const op = event.shiftKey || event.ctrlKey ? opFromModifiers(event) : defaultOp;
+                    await events.invoke('select.valueMatch', op, toNormalizedPoint(event), tolerance);
                 } finally {
                     finishing = false;
                 }
